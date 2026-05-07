@@ -1,0 +1,55 @@
+services:
+  # 1. Le DATA LAKE (MinIO) [cite: 85]
+  minio:
+    image: minio/minio
+    container_name: data_lake
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: admin
+      MINIO_ROOT_PASSWORD: password123
+    volumes:
+      - minio_data:/data
+    command: server /data --console-address ":9001"
+
+  # 2. La base de données pour Airflow 
+  postgres:
+    image: postgres:13
+    environment:
+      - POSTGRES_USER=airflow
+      - POSTGRES_PASSWORD=airflow
+      - POSTGRES_DB=airflow
+
+  # 3. L'ORCHESTRATEUR (Airflow) [cite: 102]
+  airflow:
+    image: apache/airflow:2.7.1
+    container_name: orchestrator
+    depends_on:
+      - postgres
+    environment:
+      - AIRFLOW__CORE__EXECUTOR=LocalExecutor
+      - AIRFLOW__DATABASE__SQL_ALCHEMY_CONN=postgresql+psycopg2://airflow:airflow@postgres/airflow
+      - AIRFLOW__CORE__LOAD_EXAMPLES=False
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./src:/opt/airflow/src
+    command: standalone  
+
+  # 4. LE DASHBOARD (Visualisation) [cite: 110, 132]
+  dashboard:
+    image: python:3.9-slim
+    container_name: media_dashboard
+    volumes:
+      - ./src:/app
+    working_dir: /app
+    command: sh -c "pip install streamlit boto3 pandas plotly && streamlit run dashboard.py"
+    ports:
+      - "8501:8501"
+    depends_on:
+      - minio
+
+volumes:
+  minio_data:

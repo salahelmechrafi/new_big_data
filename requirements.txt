@@ -1,0 +1,18 @@
+# --- Ingestion et Scraping ---
+requests==2.31.0
+beautifulsoup4==4.12.2
+lxml==4.9.3
+
+# --- Data Lake et Connexion MinIO ---
+boto3==1.28.62
+botocore==1.31.62
+
+# --- Traitement de données ---
+pandas==2.1.1
+
+# --- Visualisation et Dashboard ---
+streamlit==1.27.2
+plotly==5.17.0
+
+# --- Utilitaires ---
+python-dateutil==2.8.2
